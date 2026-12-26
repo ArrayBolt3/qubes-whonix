@@ -14,8 +14,9 @@ export LC_ALL=C
 
 output_cmd() {
    local msg="$*"
-   stecho "${msg}"
-   stecho "${msg}" | systemd-cat --identifier="qvm-sync-clock.anondist" || true
+   printf '%s\n' "${msg}" | NO_COLOR=1 stcat
+   ## Otherwise a line that starts with "<0>" sets its own priority.
+   printf '%s\n' "${msg}" | NO_COLOR=1 stcat | systemd-cat --identifier="qvm-sync-clock.anondist" --level-prefix=false || true
 }
 
 output_cmd "$0: START"
