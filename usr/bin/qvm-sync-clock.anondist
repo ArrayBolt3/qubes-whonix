@@ -10,11 +10,12 @@ set -o pipefail
 set -o errtrace
 shopt -s inherit_errexit
 shopt -s shift_verbose
+export LC_ALL=C
 
 output_cmd() {
    local msg="$*"
-   printf '%s\n' "${msg}"
-   printf '%s\n' "${msg}" | systemd-cat --identifier="qvm-sync-clock.anondist" || true
+   stecho "${msg}"
+   stecho "${msg}" | systemd-cat --identifier="qvm-sync-clock.anondist" || true
 }
 
 output_cmd "$0: START"
