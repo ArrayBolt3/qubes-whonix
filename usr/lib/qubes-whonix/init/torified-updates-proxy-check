@@ -81,7 +81,7 @@ $0: ERROR: PROXY_SERVER reachable but does not contain PROXY_META.
 $0: Debugging information:
 PROXY_SERVER: ${PROXY_SERVER}
 PROXY_META: ${PROXY_META}
-curl_output: ${curl_output}" | stcat >&2
+curl_output: ${curl_output}" | NO_COLOR=1 stcat >&2
       exit 1
    fi
    sleep -- 1
