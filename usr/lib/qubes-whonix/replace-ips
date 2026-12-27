@@ -225,6 +225,8 @@ def replace_ip(
             ## read collapses every \r\n and lone \r to \n, and the split("\n")/join("\n")
             ## round-trip below then rewrites the file with those line endings silently
             ## changed. Preserve the bytes so only an actual IP is replaced.
+            ## A lone \r is no line end on purpose: Tor and the glibc resolver end
+            ## a line only at \n.
             with open(
                 filename,
                 "r",
