@@ -43,5 +43,5 @@ rm_conffile /etc/cpfpy.d/40_qubes.conf
 
 rm_conffile /etc/sudoers.d/qubes-whonix
 
-## Renamed 30-whonix-ws.sh -> 30-whonix.sh (serves gw + ws, not ws-only).
-rm_conffile /etc/qubes/post-install.d/30-whonix-ws.sh
+## Serves gateway and workstation. Keeps local changes.
+mv_conffile /etc/qubes/post-install.d/30-whonix-ws.sh /etc/qubes/post-install.d/30-whonix.sh
