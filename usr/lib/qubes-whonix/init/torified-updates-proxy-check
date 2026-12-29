@@ -28,6 +28,7 @@ set -o pipefail
 set -o errtrace
 shopt -s inherit_errexit
 shopt -s shift_verbose
+export LC_ALL=C
 
 if ! test -f /run/qubes/this-is-templatevm ; then
    exit 0
@@ -70,7 +71,7 @@ source /usr/lib/qubes-whonix/utility_functions.sh
 while true; do
    ## Check if a secure Tor update server is available
    if curl_output="$(UWT_DEV_PASSTHROUGH="1" curl --silent -- "${PROXY_SERVER}")" ; then
-      if printf '%s\n' "${curl_output}" | grep -q -- "${PROXY_META}" ; then
+      if grep --quiet -- "${PROXY_META}" <<< "${curl_output}" ; then
           touch -- /run/updatesproxycheck/whonix-secure-proxy
           printf '%s\n' "$0: INFO: Success."
           exit 0
@@ -80,7 +81,7 @@ $0: ERROR: PROXY_SERVER reachable but does not contain PROXY_META.
 $0: Debugging information:
 PROXY_SERVER: ${PROXY_SERVER}
 PROXY_META: ${PROXY_META}
-curl_output: ${curl_output}" >&2
+curl_output: ${curl_output}" | NO_COLOR=1 stcat >&2
       exit 1
    fi
    sleep -- 1

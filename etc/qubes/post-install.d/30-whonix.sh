@@ -6,9 +6,7 @@
 ## style-ok: no-strict -- Better not setting errtrace ('set -e').
 ## https://github.com/QubesOS/qubes-issues/issues/4080#issuecomment-405100531
 
-## FIXME: This file is poorly named, it is useful on both the gateway and
-## workstation and contains code for both. Requires rename and rm_conffile in
-## debian/qubes-whonix.maintscript
+## Runs on BOTH gateway and workstation; requests the matching qvm-feature.
 
 if [ -f "/usr/share/anon-gw-base-files/gateway" ]; then
    qvm-features-request whonix-gw=1 || true

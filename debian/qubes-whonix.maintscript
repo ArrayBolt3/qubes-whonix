@@ -42,3 +42,6 @@ rm_conffile /etc/systemd/system/multi-user.target.wants/qubes-whonix-firewall.se
 rm_conffile /etc/cpfpy.d/40_qubes.conf
 
 rm_conffile /etc/sudoers.d/qubes-whonix
+
+## Serves gateway and workstation. Keeps local changes.
+mv_conffile /etc/qubes/post-install.d/30-whonix-ws.sh /etc/qubes/post-install.d/30-whonix.sh

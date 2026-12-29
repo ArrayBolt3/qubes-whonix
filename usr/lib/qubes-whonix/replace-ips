@@ -137,10 +137,10 @@ def ip_line_fixup(line: str, last_ip: str, current_ip: str) -> str:
     ## NOTE: This looks horribly wasteful on the surface, but it's not as bad
     ## as it looks, as Python caches regexes, and line-by-line processing
     ## skipping irrelevant lines gives the regexes a lot less to do. The only
-    ## really wasteful thing here is the repeated escaping of last_ip and
-    ## splitting of current_ip, both of which are probably pretty fast
-    ## operations. Do NOT attempt to optimize this by using regex matches that
-    ## apply to entire files at once, this actually made the script slower!
+    ## really wasteful thing here is the repeated escaping of last_ip, which is
+    ## probably a pretty fast operation. Do NOT attempt to optimize this by
+    ## using regex matches that apply to entire files at once, this actually
+    ## made the script slower!
 
     comment_regex: Pattern[str] = re.compile(r"\s*#")
     if line == "":
@@ -148,25 +148,16 @@ def ip_line_fixup(line: str, last_ip: str, current_ip: str) -> str:
     if comment_regex.match(line):
         return line
 
+    if ":" in last_ip:
+        ip_character_regex: str = r"0-9A-Fa-f:"
+    else:
+        ip_character_regex = r"0-9."
+
     if last_ip in line:
         line = re.sub(
-            rf"(?m){re.escape(last_ip)}(?=\D|$)",
+            rf"(?m)(?<![{ip_character_regex}]){re.escape(last_ip)}"
+            rf"(?![{ip_character_regex}])",
             current_ip,
-            line,
-        )
-
-    if ":" in last_ip:
-        line = re.sub(
-            rf"(?m){re.escape(last_ip.rsplit(":", 1)[0])}:0"
-            r"(?=\D|$)",
-            current_ip.rsplit(":", 1)[0] + ":0",
-            line,
-        )
-    else:
-        line = re.sub(
-            rf"(?m){re.escape(last_ip.rsplit(".", 1)[0])}\.0"
-            r"(?=\D|$)",
-            current_ip.rsplit(".", 1)[0] + ".0",
             line,
         )
 
@@ -230,8 +221,18 @@ def replace_ip(
         if not os.path.exists(filename):
             continue
         try:
+            ## newline="" disables universal-newline translation: without it text-mode
+            ## read collapses every \r\n and lone \r to \n, and the split("\n")/join("\n")
+            ## round-trip below then rewrites the file with those line endings silently
+            ## changed. Preserve the bytes so only an actual IP is replaced.
+            ## A lone \r is no line end on purpose: Tor and the glibc resolver end
+            ## a line only at \n.
             with open(
-                filename, "r", encoding="utf-8", errors="surrogateescape"
+                filename,
+                "r",
+                encoding="utf-8",
+                errors="surrogateescape",
+                newline="",
             ) as infile:
                 text: str = infile.read()
         except IOError:
@@ -251,7 +252,13 @@ def replace_ip(
 
         if text != replaced_text:
             try:
-                with open(filename, "w", encoding="utf-8") as outfile:
+                with open(
+                    filename,
+                    "w",
+                    encoding="utf-8",
+                    errors="surrogateescape",
+                    newline="",
+                ) as outfile:
                     outfile.write(replaced_text)
                 replaced = True
                 print(
