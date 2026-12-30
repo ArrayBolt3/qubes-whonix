@@ -6,8 +6,6 @@
 ## style-ok: no-strict -- Better not setting errtrace ('set -e').
 ## https://github.com/QubesOS/qubes-issues/issues/4080#issuecomment-405100531
 
-## Runs on BOTH gateway and workstation; requests the matching qvm-feature.
-
 if [ -f "/usr/share/anon-gw-base-files/gateway" ]; then
    qvm-features-request whonix-gw=1 || true
 fi

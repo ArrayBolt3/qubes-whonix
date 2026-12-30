@@ -71,17 +71,17 @@ source /usr/lib/qubes-whonix/utility_functions.sh
 while true; do
    ## Check if a secure Tor update server is available
    if curl_output="$(UWT_DEV_PASSTHROUGH="1" curl --silent -- "${PROXY_SERVER}")" ; then
-      if grep --quiet -- "${PROXY_META}" <<< "${curl_output}" ; then
+      if grep -- "${PROXY_META}" <<< "${curl_output}" >/dev/null ; then
           touch -- /run/updatesproxycheck/whonix-secure-proxy
           printf '%s\n' "$0: INFO: Success."
           exit 0
       fi
-      printf '%s\n' "\
+      NO_COLOR=1 stecho "\
 $0: ERROR: PROXY_SERVER reachable but does not contain PROXY_META.
 $0: Debugging information:
 PROXY_SERVER: ${PROXY_SERVER}
 PROXY_META: ${PROXY_META}
-curl_output: ${curl_output}" | NO_COLOR=1 stcat >&2
+curl_output: ${curl_output}" >&2
       exit 1
    fi
    sleep -- 1

@@ -148,15 +148,16 @@ def ip_line_fixup(line: str, last_ip: str, current_ip: str) -> str:
     if comment_regex.match(line):
         return line
 
+    ip_char_pattern_str: str
     if ":" in last_ip:
-        ip_character_regex: str = r"0-9A-Fa-f:"
+        ip_char_pattern_str = r"0-9A-Fa-f:"
     else:
-        ip_character_regex = r"0-9."
+        ip_char_pattern_str = r"0-9."
 
     if last_ip in line:
         line = re.sub(
-            rf"(?m)(?<![{ip_character_regex}]){re.escape(last_ip)}"
-            rf"(?![{ip_character_regex}])",
+            rf"(?m)(?<![{ip_char_pattern_str}]){re.escape(last_ip)}"
+            rf"(?![{ip_char_pattern_str}])",
             current_ip,
             line,
         )
@@ -221,12 +222,6 @@ def replace_ip(
         if not os.path.exists(filename):
             continue
         try:
-            ## newline="" disables universal-newline translation: without it text-mode
-            ## read collapses every \r\n and lone \r to \n, and the split("\n")/join("\n")
-            ## round-trip below then rewrites the file with those line endings silently
-            ## changed. Preserve the bytes so only an actual IP is replaced.
-            ## A lone \r is no line end on purpose: Tor and the glibc resolver end
-            ## a line only at \n.
             with open(
                 filename,
                 "r",
